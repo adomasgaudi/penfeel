@@ -76,8 +76,8 @@ footer a { color: var(--fg-2); }
       <p class="lead">When the ink follows the pen properly, you can write faster and still write clearly.</p>
       <p class="sub">Brush code for handwriting in a web page. One JavaScript file, no dependencies.</p>
       <div class="points">
-        <div><b>No pressure-sensing stylus needed</b><span>It writes the same with a stylus that has no pressure sensing. The width of the line comes from time and speed.</span></div>
-        <div><b>Where it works</b><span>iPad in the browser, with a pencil that has no pressure sensing. Android phone in the browser, with a Samsung stylus. Desktop too, for people who draw with a mouse.</span></div>
+        <div><b>Works in the browser on iPad, Android phones and desktop</b><span>iPad with a pencil, Android phone with a Samsung stylus, desktop with a mouse.</span></div>
+        <div><b>Needs no pressure-sensing stylus</b><span>The width of the line comes from time and speed, so a stylus without pressure sensing writes the same.</span></div>
       </div>
       <a class="gh" href="https://github.com/adomasgaudi/penfeel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>The code is on GitHub</a>
     </div>
@@ -101,7 +101,7 @@ footer a { color: var(--fg-2); }
   </div>
 
   <section>
-    <h2>The same writing, in the browser and in apps</h2>
+    <h2>In a browser, handwriting is usually worse than in an app</h2>
     <h3 style="margin-bottom: 10px">In the browser</h3>
     <div class="five" style="max-width: 560px">
       <figure class="ours"><img src="img/this-brush.png" alt="The word Formula and a line of maths, circled, written with this brush"><figcaption>This brush</figcaption></figure>
@@ -114,11 +114,11 @@ footer a { color: var(--fg-2); }
       <figure><img src="img/notability-pen.png" alt="The same writing with the Notability pen"><figcaption>Notability · pen</figcaption></figure>
       <figure><img src="img/notability-fountain-pen.png" alt="The same writing with the Notability fountain pen"><figcaption>Notability · fountain pen</figcaption></figure>
     </div>
-    <div class="cap">The same word and line of maths, written by hand on one iPad with one stylus that has no pressure sensing. Screenshots from the device, each at its own zoom. Handwriting in a browser is usually worse than in an app. The Goodnotes fountain pen is the standard this brush was built to match.</div>
+    <div class="cap">The same word and line of maths, written by hand on one iPad with one stylus that has no pressure sensing. Screenshots from the device, each at its own zoom. The Goodnotes fountain pen is the standard this brush was built to match.</div>
   </section>
 
   <section>
-    <h2>How it draws a stroke</h2>
+    <h2>Line width comes from time and speed, not pressure</h2>
     <div class="figs">
       <div><h3>No pressure needed</h3><canvas id="figF" role="img" aria-label="Two traces along one stroke: reported pressure, flat, and drawn width, which varies"></canvas><p>Grey: pressure the stylus reported, constant. Black: width the brush drew.</p></div>
       <div><h3>A stroke is a chain of round dots</h3><canvas id="figA" role="img" aria-label="One looping stroke enlarged with circles showing its width and four numbered notes"></canvas><p>One stroke, four times its size. 1 fine start, 2 thin where fast, 3 full where slow, 4 pointed end.</p></div>
