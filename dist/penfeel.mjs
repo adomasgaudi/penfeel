@@ -1,9 +1,9 @@
-/*! penfeel 0.1.1 | MIT License | dependency-free handwriting ink for the web */
+/*! penfeel 0.1.2 | MIT License | dependency-free handwriting ink for the web */
 // ---- src/name.js
 // The library's name and version. To rename: change NAME here, `name` in package.json and the
 // README title, then run `node build.js` (dist file names and the global follow NAME).
 const NAME = 'penfeel';
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 
 // ---- src/brush.js
 // Stroke engine: pen samples in, a variable-width stroke out. Pure functions, no DOM, so it runs
@@ -113,6 +113,10 @@ Builder.prototype.add = function (x, y, pressure, time) {
   const p = pressure > 0 && pressure <= 1 ? pressure : (this.raw.length ? this.raw[this.raw.length - 1].p : 0.5);
   const r = this.raw, last = r[r.length - 1];
   if (last && time <= last.t) time = last.t + 1;
+  // The same hardware sample delivered twice (same place, a few ms apart) must not become a
+  // second point: two points almost on top of each other make the curve turn sharply there
+  // and run straight in between, so fast curves came out as polygons.
+  if (last && time - last.t < 9 && Math.hypot(x - last.x, y - last.y) * this.scale < 0.01) { last.p = p; return; }
   r.push({ x, y, p, t: time });
   // speed over a window of samples (screen px/s), low-passed
   let k = r.length - 1; while (k > 0 && time - r[k - 1].t <= P.speedWin * 1000 / 60 + 1) k--;
@@ -538,7 +542,7 @@ function attach(element, options) {
     const list = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
     const evs = list.length ? list : [e];
     for (const ce of evs) {
-      if (ce.timeStamp < lastSampleT) continue;     // already taken from the other event type
+      if (ce.timeStamp <= lastSampleT) continue;    // already taken (pointerrawupdate and pointermove carry the same samples)
       lastSampleT = ce.timeStamp;
       addSample(ce);
     }

@@ -219,7 +219,7 @@ export function attach(element, options) {
     const list = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
     const evs = list.length ? list : [e];
     for (const ce of evs) {
-      if (ce.timeStamp < lastSampleT) continue;     // already taken from the other event type
+      if (ce.timeStamp <= lastSampleT) continue;    // already taken (pointerrawupdate and pointermove carry the same samples)
       lastSampleT = ce.timeStamp;
       addSample(ce);
     }

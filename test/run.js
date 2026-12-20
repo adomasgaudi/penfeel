@@ -190,6 +190,14 @@ for (const [f, api] of Object.entries(flavours)) {
 }
 
 // ---------------------------------------------------------------- summary
+// 5. A sample delivered twice (same place, a moment later) changes nothing: it used to turn
+//    fast curves into straight-sided polygons.
+{
+  const circ = (dup) => { const o = []; for (let t = 0; t <= 0.5; t += 1 / 60) { const a = 2 * Math.PI * 3 * t, q = { x: 200 + 70 * Math.cos(a), y: 200 + 70 * Math.sin(a), p: 0.24, t: t * 1000 }; o.push(q); if (dup) o.push({ ...q, t: q.t + dup }); } return o; };
+  const set = { size: 5.4, pressureSensitivity: 1, stabilization: 0.22 }, clean = brush.build(circ(0), set, 1);
+  for (const d of [1, 4]) { const got = brush.build(circ(d), set, 1); ok(got.length === clean.length && got.every((v, i) => Math.abs(v - clean[i]) < 1e-9), `repeated samples ${d} ms later give the same stroke`); }
+}
+
 console.log(`\n${passed} passed, ${failed} failed` +
   `  |  ${stats.cases} engine cases, ${stats.steps} per-sample stable/tail comparisons, ${stats.compared} final points compared with the original, ${stats.svgPaths} SVG paths checked`);
 process.exit(failed ? 1 : 0);
