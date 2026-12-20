@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+# private notes for the owner, not for publishing
+PROVENANCE-private.md
+.claude/
+.original-engine.js

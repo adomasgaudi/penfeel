@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Penfeel demo</title>
+<style>
+  :root { --fg: #0a0a0a; --muted: #737373; --line: #e5e5e5; --hover: #f5f5f5; --font: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; color: var(--fg); font: 14px/1.3 var(--font);
+    -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top));
+    border-bottom: 1px solid var(--line); -webkit-user-select: none; user-select: none; }
+  .group { display: flex; align-items: center; gap: 2px; }
+  .spacer { flex: 1; }
+  button { appearance: none; border: 0; background: none; color: inherit; font: inherit; height: 36px; min-width: 36px; padding: 0 8px;
+    border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; }
+  button:hover { background: var(--hover); }
+  button:disabled { color: #c4c4c4; background: none; cursor: default; }
+  button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--fg); }
+  button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+  .dot { display: block; border-radius: 50%; background: var(--fg); }
+  .swatch { width: 20px; height: 20px; border-radius: 50%; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #pad { flex: 1; min-height: 0; cursor: crosshair; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <div class="group" role="group" aria-label="Size" id="sizes"></div>
+  <div class="group" role="group" aria-label="Colour" id="colors"></div>
+  <div class="spacer"></div>
+  <div class="group">
+    <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <button id="clear">Clear</button>
+    <button id="png">PNG</button>
+    <button id="svg">SVG</button>
+  </div>
+</header>
+<main id="pad" aria-label="Writing area"></main>
+<p class="vh" aria-live="polite" id="status"></p>
+
+<script src="../dist/penfeel.js"></script>
+<script>
+  'use strict';
+  const COLORS = [['#0b0b0c', 'Black'], ['#1b3a6b', 'Blue'], ['#5a2a82', 'Violet'], ['#7a1f2b', 'Red'], ['#0f6b5e', 'Green']];
+  const SIZE_NAMES = ['Fine', 'Medium', 'Broad'];
+  const pad = Penfeel.attach(document.getElementById('pad'), { color: COLORS[0][0], size: Penfeel.SIZES[1], background: '#ffffff' });
+  window.pad = pad;   // for the console
+
+  const $ = (id) => document.getElementById(id);
+  function choice(container, items, render, onPick) {
+    const buttons = items.map((item, i) => {
+      const b = document.createElement('button');
+      render(b, item, i);
+      b.addEventListener('click', () => { buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); onPick(item); });
+      container.appendChild(b);
+      return b;
+    });
+    return buttons;
+  }
+  choice($('sizes'), Penfeel.SIZES, (b, s, i) => {
+    const d = 4 + i * 4;
+    b.innerHTML = `<span class="dot" style="width:${d}px;height:${d}px"></span>`;
+    b.setAttribute('aria-label', SIZE_NAMES[i]); b.title = SIZE_NAMES[i];
+    b.setAttribute('aria-pressed', String(s === pad.size));
+  }, (s) => pad.setSize(s));
+  choice($('colors'), COLORS, (b, [c, name]) => {
+    b.innerHTML = `<span class="swatch" style="background:${c}"></span>`;
+    b.setAttribute('aria-label', name); b.title = name;
+    b.setAttribute('aria-pressed', String(c === pad.color));
+  }, ([c]) => pad.setColor(c));
+
+  function refresh() { $('undo').disabled = !pad.canUndo; $('redo').disabled = !pad.canRedo; }
+  pad.on('change', (e) => { refresh(); $('status').textContent = e.reason === 'stroke' ? '' : e.reason; });
+  refresh();
+  $('undo').onclick = () => pad.undo();
+  $('redo').onclick = () => pad.redo();
+  $('clear').onclick = () => pad.clear();
+
+  function download(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('png').onclick = () => pad.toPNG({ blob: true }).then((b) => download(b, 'penfeel.png'));
+  $('svg').onclick = () => download(new Blob([pad.toSVG()], { type: 'image/svg+xml' }), 'penfeel.svg');
+
+  addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); pad.undo(); }
+    else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); pad.redo(); }
+  });
+</script>
+</body>
+</html>

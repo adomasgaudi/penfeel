@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penfeel: a fountain pen for the web</title>
+<meta name="description" content="Penfeel makes handwriting in a web page feel like a good note-taking app. One small JavaScript file, no dependencies, works with any stylus, a finger or a mouse.">
+<meta property="og:title" content="Penfeel: a fountain pen for the web">
+<meta property="og:description" content="Handwriting that feels right in any web page, with any stylus. One file, no dependencies, open source.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root { --fg: #0b0b0c; --fg-2: #4b4b4f; --line: #e6e6e8; --line-2: #cfcfd3; --rail: #fafafa; --soft: #eeeeef; --dot: #dcdee3; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: #fff; -webkit-text-size-adjust: 100%; }
+a { color: var(--fg); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.mono { font-family: "Geist Mono", Consolas, monospace; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.brand { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 14px; }
+.links a { padding: 12px 14px; text-decoration: none; border-radius: 8px; }
+.links a:hover { background: var(--rail); }
+.links a.box { border: 1px solid var(--fg); font-weight: 500; padding: 12px 16px; }
+section { padding: 56px 0; border-top: 1px solid var(--line); }
+.hero { display: flex; flex-wrap: wrap; gap: 48px; padding: 64px 0 56px; border-top: 0; }
+.hero-text { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+h1 { margin: 0; font-size: clamp(38px, 5vw, 52px); line-height: 1.06; font-weight: 700; letter-spacing: -0.035em; }
+h2 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+.lede { margin: 0; font-size: 18px; line-height: 1.5; color: var(--fg-2); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 15px; font-weight: 500; }
+.cta a { padding: 14px 20px; border-radius: 8px; text-decoration: none; border: 1px solid var(--line-2); }
+.cta a.solid { background: var(--fg); color: #fff; border-color: var(--fg); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12px; color: var(--fg-2); }
+.pad-card { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.bar .label { font-size: 13px; font-weight: 600; padding: 0 6px; }
+.bar .right { margin-left: auto; display: flex; gap: 6px; font-size: 13px; font-weight: 500; }
+.sz, .sw { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; }
+.sz i { display: block; width: 22px; border-radius: 4px; background: var(--fg); }
+.sz[aria-pressed=true] { background: var(--soft); }
+.sw i { display: block; width: 24px; height: 24px; border-radius: 50%; }
+.sw[aria-pressed=true] i { box-shadow: 0 0 0 2px #fff, 0 0 0 3.6px var(--fg); }
+.act { height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 8px; }
+.act:hover { background: var(--rail); }
+#pad { height: 380px; background-color: #fff; background-image: radial-gradient(circle, var(--dot) 1.3px, transparent 1.6px); background-size: 26px 26px; }
+.two { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 28px; }
+.two > * { flex: 1 1 420px; min-width: 0; }
+#cmp { display: block; width: 100%; height: 250px; border: 1px solid var(--line); border-radius: 10px; }
+.cap { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--fg-2); }
+.points { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 22px 28px; font-size: 14px; line-height: 1.5; }
+.points b { display: block; font-weight: 600; }
+.points span { color: var(--fg-2); }
+.use { display: flex; flex-wrap: wrap; gap: 40px; }
+.use-text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.use-text p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--fg-2); }
+.rows { display: flex; flex-direction: column; font-size: 14px; border-bottom: 1px solid var(--line); }
+.rows div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rows div span:last-child { color: var(--fg-2); text-align: right; }
+pre { flex: 999 1 480px; min-width: 0; margin: 0; padding: 22px 24px; overflow-x: auto; background: var(--rail); border: 1px solid var(--line); border-radius: 10px; font: 13px/1.7 "Geist Mono", Consolas, monospace; }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 28px 0 48px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg-2); }
+@media (max-width: 560px) { .wrap { padding: 0 18px; } .hero { padding: 40px 0; gap: 32px; } #pad { height: 320px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav aria-label="Main">
+    <span class="brand">Penfeel</span>
+    <div class="links">
+      <a href="#try">Try it</a>
+      <a href="#how">How it works</a>
+      <a href="#use">Use it</a>
+      <a href="demo/">Full-screen demo</a>
+      <a class="box" href="https://github.com/adomasgaudi/penfeel">GitHub</a>
+    </div>
+  </nav>
+
+  <main>
+  <div class="hero" id="try">
+    <div class="hero-text">
+      <h1>A fountain pen for the web.</h1>
+      <p class="lede">Penfeel makes handwriting in a web page feel like a good note-taking app. It is one small JavaScript file with no dependencies, tuned on an iPad with a stylus that reports no pressure, so it writes well with any pen, a finger or a mouse.</p>
+      <div class="cta">
+        <a class="solid" href="https://github.com/adomasgaudi/penfeel">Get it on GitHub</a>
+        <a href="#how">See what it does</a>
+      </div>
+      <div class="facts mono"><span>8 KB gzipped</span><span>0 dependencies</span><span>MIT licence</span><span>iPad · Android · desktop</span></div>
+    </div>
+
+    <div class="pad-card">
+      <div class="bar" role="toolbar" aria-label="Pen">
+        <span class="label">Write here</span>
+        <span id="sizes" style="display: flex; gap: 6px"></span>
+        <span id="colors" style="display: flex; gap: 6px; flex-wrap: wrap"></span>
+        <span class="right">
+          <button class="act" id="undo">Undo</button>
+          <button class="act" id="redo">Redo</button>
+          <button class="act" id="clear">Clear</button>
+        </span>
+      </div>
+      <div id="pad"></div>
+    </div>
+  </div>
+
+  <section id="how">
+    <h2>Why most web ink feels wrong, and what Penfeel does</h2>
+    <div class="two">
+      <div>
+        <canvas id="cmp" role="img" aria-label="The same pen movement drawn twice: as a plain line of one width, and by Penfeel with a fine start, thinner fast parts and a pointed end"></canvas>
+        <div class="cap">The same pen movement, drawn twice. Top: the device's points joined by straight lines at one width, as a basic canvas demo draws them. Bottom: Penfeel.</div>
+      </div>
+      <div class="points">
+        <div><b>Starts fine, fills out</b><span>A stroke begins thin and reaches full width in about a quarter of a second.</span></div>
+        <div><b>Thins when you speed up</b><span>Fast parts of a letter get lighter, slow parts stay full.</span></div>
+        <div><b>Lifts to a point</b><span>The end tapers with how fast the pen leaves the page.</span></div>
+        <div><b>Steadies the hand</b><span>A light filter removes jitter, and the ink still reaches the pen tip.</span></div>
+        <div><b>No pressure needed</b><span>Width comes from time and speed, so a stylus that reports nothing still writes well.</span></div>
+        <div><b>Ink at once</b><span>The first dot is drawn the moment the pen touches, and every sample the device sends is used.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="use">
+      <div class="use-text">
+        <h2>Three lines to use it</h2>
+        <p>Point it at any element. It adds the canvases, handles pen, finger and mouse, ignores your palm, and gives you each stroke as plain data you can store, redraw or export.</p>
+        <div class="rows">
+          <div><span>Works in</span><span>React, Vue, Svelte or no framework</span></div>
+          <div><span>Exports</span><span>PNG, SVG, JSON</span></div>
+          <div><span>Also included</span><span>The stroke engine alone, for Node or your own canvas</span></div>
+          <div><span>Source and docs</span><span><a href="https://github.com/adomasgaudi/penfeel">github.com/adomasgaudi/penfeel</a></span></div>
+        </div>
+      </div>
+<pre>&lt;div id="pad" style="height: 400px"&gt;&lt;/div&gt;
+&lt;script src="penfeel.min.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const pad = Penfeel.attach(document.getElementById('pad'), {
+    color: '#0b0b0c',
+    size: 5.4,
+  });
+
+  pad.on('stroke', (stroke) =&gt; save(stroke));   // plain JSON
+  // pad.undo()   pad.clear()   pad.toSVG()   pad.toPNG()
+&lt;/script&gt;</pre>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <span>Penfeel</span>
+    <span>Open source under the <a href="https://github.com/adomasgaudi/penfeel/blob/main/LICENSE">MIT licence</a></span>
+  </footer>
+</div>
+
+<script src="dist/penfeel.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (!window.Penfeel) return;
+  var P = window.Penfeel, SIZES = P.SIZES || [3.6, 5.4, 8];
+  var COLORS = [['Black', '#0b0b0c'], ['Blue', '#2563eb'], ['Red', '#c2410c'], ['Green', '#15803d'], ['Violet', '#6d28d9']];
+  var padEl = document.getElementById('pad');
+  var pad = P.attach(padEl, { color: COLORS[0][1], size: SIZES[1] });
+
+  function group(host, items, make) {
+    items.forEach(function (it, i) {
+      var b = make(it, i);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        Array.prototype.forEach.call(host.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+        it.pick();
+      });
+      host.appendChild(b);
+    });
+  }
+  group(document.getElementById('sizes'), [['Fine', 2], ['Medium', 4], ['Bold', 7]].map(function (s, i) { return { label: s[0], h: s[1], on: i === 1, pick: function () { pad.setSize(SIZES[i]); } }; }), function (it) {
+    var b = document.createElement('button'); b.className = 'sz'; b.setAttribute('aria-label', it.label + ' pen'); b.setAttribute('aria-pressed', it.on ? 'true' : 'false');
+    var i = document.createElement('i'); i.style.height = it.h + 'px'; b.appendChild(i); return b;
+  });
+  group(document.getElementById('colors'), COLORS.map(function (c, i) { return { label: c[0], c: c[1], on: i === 0, pick: function () { pad.setColor(c[1]); } }; }), function (it) {
+    var b = document.createElement('button'); b.className = 'sw'; b.setAttribute('aria-label', it.label + ' ink'); b.setAttribute('aria-pressed', it.on ? 'true' : 'false');
+    var i = document.createElement('i'); i.style.background = it.c; b.appendChild(i); return b;
+  });
+  document.getElementById('undo').addEventListener('click', function () { pad.undo(); });
+  document.getElementById('redo').addEventListener('click', function () { pad.redo(); });
+  document.getElementById('clear').addEventListener('click', function () { pad.clear(); });
+
+  // A looping pen movement with realistic timing: {x, y, p, t}. Used for the sample stroke and the comparison.
+  function loops(x0, y0, len, amp, n) {
+    var out = [], T = n * 0.36;
+    for (var t = 0; t <= T; t += 1 / 60) {
+      var u = t / T, e = Math.sin(Math.PI * Math.min(1, u * 1.15));
+      out.push({ x: x0 + len * u + amp * 0.55 * Math.sin(6.2832 * n * u), y: y0 - amp * e * Math.cos(6.2832 * n * u) + amp * 0.2 * u, p: 0.24, t: t * 1000 });
+    }
+    return out;
+  }
+  var settings = function (size) { return { size: size, pressureSensitivity: 1, stabilization: 0.22 }; };
+
+  // a first stroke on the pad, so it is not empty (it is an ordinary stroke: Undo removes it)
+  try {
+    var W = padEl.clientWidth, H = padEl.clientHeight;
+    var pts = P.build(loops(W * 0.12, H * 0.5, W * 0.62, Math.min(62, H * 0.2), 6), settings(SIZES[1]), 1);
+    pad.load([{ color: COLORS[0][1], size: SIZES[1], points: Array.prototype.slice.call(pts) }]);
+  } catch (e) { /* the pad still works without the sample */ }
+
+  var cmp = document.getElementById('cmp');
+  function drawCompare() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = cmp.clientWidth, h = cmp.clientHeight;
+    cmp.width = Math.round(w * dpr); cmp.height = Math.round(h * dpr);
+    var g = cmp.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    var amp = Math.min(36, h * 0.16), top = loops(w * 0.1, h * 0.27, w * 0.72, amp, 6);
+    g.strokeStyle = '#0b0b0c'; g.lineWidth = 4.2; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
+    top.forEach(function (s, i) { if (i) g.lineTo(s.x, s.y); else g.moveTo(s.x, s.y); });
+    g.stroke();
+    var bot = top.map(function (s) { return { x: s.x, y: s.y + h * 0.48, p: s.p, t: s.t }; });
+    g.fillStyle = '#0b0b0c'; g.fill(P.path(P.build(bot, settings(5.4), 1)), 'nonzero');
+    g.fillStyle = '#4b4b4f'; g.font = '12px "Geist Mono", monospace';
+    g.fillText('plain line', 12, 20); g.fillText('Penfeel', 12, h * 0.48 + 20);
+  }
+  drawCompare();
+  var rt = 0;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(drawCompare, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCompare);
+})();
+</script>
+</body>
+</html>
