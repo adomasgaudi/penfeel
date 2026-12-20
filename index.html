@@ -65,6 +65,7 @@ h3 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 28px 0 48px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg-2); }
 footer a { color: var(--fg-2); }
 @media (max-width: 560px) { .wrap { padding: 0 18px; } .hero { padding: 40px 0; gap: 32px; } #padwrap { height: 320px; } }
+figcaption .n { font-weight: 400; color: #4b4b4f; }
 </style>
 </head>
 <body>
@@ -109,10 +110,10 @@ footer a { color: var(--fg-2); }
     </div>
     <h3 style="margin: 28px 0 10px">Native apps</h3>
     <div class="five">
-      <figure><img src="img/goodnotes-fountain-pen.png" alt="The same writing in the Goodnotes app with its fountain pen"><figcaption>Goodnotes · fountain pen</figcaption></figure>
-      <figure><img src="img/goodnotes-ballpoint.png" alt="The same writing in the Goodnotes app with its ballpoint pen"><figcaption>Goodnotes · ballpoint</figcaption></figure>
-      <figure><img src="img/notability-pen.png" alt="The same writing with the Notability pen"><figcaption>Notability · pen</figcaption></figure>
-      <figure><img src="img/notability-fountain-pen.png" alt="The same writing with the Notability fountain pen"><figcaption>Notability · fountain pen</figcaption></figure>
+      <figure><img src="img/goodnotes-fountain-pen.png" alt="The same writing in the Goodnotes app with its fountain pen"><figcaption>Goodnotes · fountain pen <span class="n">· good</span></figcaption></figure>
+      <figure><img src="img/goodnotes-ballpoint.png" alt="The same writing in the Goodnotes app with its ballpoint pen"><figcaption>Goodnotes · ballpoint <span class="n">· width does not vary</span></figcaption></figure>
+      <figure><img src="img/notability-pen.png" alt="The same writing with the Notability pen"><figcaption>Notability · pen <span class="n">· not slanted enough</span></figcaption></figure>
+      <figure><img src="img/notability-fountain-pen.png" alt="The same writing with the Notability fountain pen"><figcaption>Notability · fountain pen <span class="n">· too slanted</span></figcaption></figure>
     </div>
     <div class="cap">The same word and line of maths, written by hand on one iPad with one stylus that has no pressure sensing. Screenshots from the device, each at its own zoom. The Goodnotes fountain pen is the standard this brush was built to match.</div>
   </section>
