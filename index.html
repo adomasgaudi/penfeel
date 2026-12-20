@@ -76,6 +76,35 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
 footer a { color: var(--fg-2); }
 @media (max-width: 560px) { .wrap { padding: 0 18px; } .hero { padding: 40px 0; gap: 32px; } #padwrap { height: 320px; } }
 figcaption .n { font-weight: 400; color: #4b4b4f; }
+@media (max-width: 700px) {
+  .wrap { padding: 0 16px; }
+  section { padding: 32px 0; }
+  .hero { flex-direction: column; flex-wrap: nowrap; gap: 18px; padding: 28px 0 32px; }
+  .hero-text { display: contents; }
+  .hero-text > * { order: 2; }
+  .hero-text > h1, .hero-text > .lead { order: 0; }
+  .pad-card { order: 1; flex: none; }
+  h1 { font-size: 36px; }
+  h2 { font-size: 22px; margin-bottom: 16px; }
+  .lead { font-size: 17px; }
+  .points { gap: 14px; padding: 14px 0; }
+  .points b, .agent b { font-size: 16px; }
+  .gh { align-self: stretch; justify-content: center; padding: 16px 20px; font-size: 17px; }
+  .bar { gap: 4px; padding: 6px; }
+  .bar .label { display: none; }
+  .grp { gap: 0; flex-wrap: nowrap; }
+  .sz, .sw { width: 38px; }
+  .bar .right { margin-left: auto; }
+  .act { padding: 0 12px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .seg button { padding: 0 6px; }
+  .note { flex-basis: 100%; padding: 0 4px 2px; }
+  #padwrap { height: 300px; }
+  .five { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .five img { height: 110px; }
+  .five figcaption { font-size: 12px; }
+  .five figcaption .n { display: block; }
+}
 </style>
 </head>
 <body>
