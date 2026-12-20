@@ -6,8 +6,13 @@
 <title>A fast brush: handwriting brush code for the browser</title>
 <meta name="description" content="A fast brush is open-source brush code for handwriting in a web page. One JavaScript file, no dependencies. It needs no pressure-sensing stylus. Code: github.com/adomasgaudi/penfeel">
 <meta property="og:title" content="A fast brush">
-<meta property="og:description" content="When the ink follows the pen properly, you can write faster and still write clearly. Open-source brush code for the browser.">
+<meta property="og:description" content="Brush code for handwriting in the browser. No pressure needed. One file, no dependencies, open source.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://adomasgaudi.github.io/penfeel/">
+<meta property="og:image" content="https://adomasgaudi.github.io/penfeel/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
@@ -31,6 +36,11 @@ h3 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .points b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 4px; }
 .points span { font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.agent { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--fg); border-radius: 12px; }
+.agent b { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.agent span { font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.agent code { font-family: "Geist Mono", Consolas, monospace; font-size: 13px; line-height: 1.5; padding: 12px; border-radius: 8px; background: #f3f3f4; overflow-wrap: anywhere; }
+.agent button { align-self: flex-start; height: 44px; padding: 0 16px; border: 1px solid #cfcfd3; border-radius: 8px; background: none; font: inherit; font-size: 14px; font-weight: 500; color: inherit; cursor: pointer; }
 .gh { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 18px 28px; border-radius: 10px; background: var(--fg); color: #fff; font-size: 18px; font-weight: 600; text-decoration: none; }
 .gh:hover { background: #2a2a2e; }
 .gh svg { width: 22px; height: 22px; fill: currentColor; }
@@ -78,6 +88,12 @@ figcaption .n { font-weight: 400; color: #4b4b4f; }
       <div class="points">
         <div><b>Works in the browser on iPad, Android phones and desktop</b><span>iPad with a pencil, Android phone with a Samsung stylus, desktop with a mouse.</span></div>
         <div><b>Needs no pressure-sensing stylus</b><span>The width of the line comes from time and speed, so a stylus without pressure sensing writes the same.</span></div>
+      </div>
+      <div class="agent">
+        <b>Your coding agent can add it to your app</b>
+        <span>Paste this into Claude Code, Cursor or another coding agent. It reads the repository and does the rest.</span>
+        <code id="prompt">Add handwriting to my app with the brush at https://github.com/adomasgaudi/penfeel. Read its README first.</code>
+        <button id="copy" type="button">Copy prompt</button>
       </div>
       <p class="sub">Brush code for handwriting in a web page. One JavaScript file, no dependencies.</p>
       <a class="gh" href="https://github.com/adomasgaudi/penfeel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>The code is on GitHub</a>
@@ -224,6 +240,12 @@ figcaption .n { font-weight: 400; color: #4b4b4f; }
   alt.addEventListener('pointerup', endAlt); alt.addEventListener('pointercancel', endAlt);
   alt.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });   // keeps iPad Scribble and scrolling off the strokes
 
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this, t = document.getElementById('prompt').textContent;
+    function done() { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy prompt'; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done);
+    else { var r = document.createRange(); r.selectNodeContents(document.getElementById('prompt')); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); try { document.execCommand('copy'); } catch (e) {} done(); }
+  });
   document.getElementById('undo').addEventListener('click', function () {
     var last = order.pop();
     if (last === 'alt') { altStrokes.pop(); redrawAlt(); } else pad.undo();
