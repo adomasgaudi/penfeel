@@ -7,8 +7,9 @@
 //  - Live drawing is incremental: points the engine marks stable are filled once on the `live`
 //    canvas; the provisional tail (engine tail(), tapered as if the pen lifted now) is redrawn on
 //    its own canvas each frame, so lifting the pen changes nothing on screen.
-//  - Low-latency ("desynchronized") 2D contexts, except on Android, where Chromium shows them as
-//    opaque black. Safari ignores the hint.
+//  - Ordinary 2D contexts. Low-latency ("desynchronized") contexts are opt-in (`lowLatency: true`):
+//    Chromium can show them black, always on Android and as a flicker while drawing on some
+//    desktop GPUs. Safari ignores the hint either way.
 //  - Canvases sized to the element at devicePixelRatio (capped at 3 and at ~14 M pixels, under the
 //    iOS canvas limit), re-rendered on resize.
 //  - touch-action: none plus a non-passive touchmove that calls preventDefault: without it iPadOS
@@ -31,6 +32,7 @@ export const defaults = {
   pressureSensitivity: 1,    // 0..1
   fingerDraws: 'auto',       // 'auto': until a pen is seen; true; false
   background: null,          // CSS colour behind the ink (and in exports), or null for transparent
+  lowLatency: false,         // true: ask for desynchronized canvases (can flicker black in Chromium)
 };
 
 const FALLBACK_PRESSURE = 0.24;   // pressure for mouse, finger and pens that report none
@@ -42,11 +44,12 @@ const COMPACT_TOL = 0.02;         // CSS px, see compact()
 
 const HAS_RAW = typeof window !== 'undefined' && 'onpointerrawupdate' in window;
 
-function makeCtx(c) {
+function makeCtx(c, wantLowLatency) {
   let ctx = null;
-  // Low-latency ("desynchronized") canvases turn opaque black on Android Chromium. Safari ignores
-  // the hint, so skipping it on Android costs nothing elsewhere.
-  const lowLatency = !/Android/i.test(navigator.userAgent);
+  // Low-latency ("desynchronized") canvases can turn black in Chromium: always on Android, and as
+  // a flicker while drawing on some desktop GPUs. So they are off unless asked for, and never
+  // used on Android. Safari ignores the hint, so this costs the iPad nothing.
+  const lowLatency = !!wantLowLatency && !/Android/i.test(navigator.userAgent);
   try { ctx = c.getContext('2d', lowLatency ? { desynchronized: true } : undefined); } catch (_) { /* ignore */ }
   return ctx || c.getContext('2d');
 }
@@ -95,7 +98,7 @@ export function attach(element, options) {
     return c;
   };
   const inkC = mk('ink'), liveC = mk('live'), tailC = mk('tail');
-  const ink = makeCtx(inkC), live = makeCtx(liveC), tail = makeCtx(tailC);
+  const ink = makeCtx(inkC, opts.lowLatency), live = makeCtx(liveC, opts.lowLatency), tail = makeCtx(tailC, opts.lowLatency);
   const geo = { W: 1, H: 1, res: 1, left: 0, top: 0 };
 
   // ---------------------------------------------------------------- state

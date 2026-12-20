@@ -42,6 +42,7 @@ The element can be any block element with a size; the pad fills it with three ca
 | `pressureSensitivity` | `1` | 0..1. 0 gives an even round pen with mild speed thinning |
 | `fingerDraws` | `'auto'` | `'auto'`: a finger draws until a pen has been used on the pad. `true`: a finger always draws. `false`: never |
 | `background` | `null` | CSS colour behind the ink, also used by `toSVG()` and `toPNG()`. `null` leaves the element's own background |
+| `lowLatency` | `false` | `true` asks for low-latency (`desynchronized`) canvases outside Android. Can flicker black in Chromium on some GPUs |
 
 | Method / property | Description |
 |---|---|
@@ -99,7 +100,8 @@ Many inexpensive styluses, and some browsers, report a constant pressure (on iPa
 ## Browser notes
 
 - **iPad Safari.** The pad sets `touch-action: none` and cancels `touchmove`, which stops Scribble and system gestures from taking a stylus stroke and cancelling it mid-word. A cancelled pen stroke is kept, a cancelled finger stroke is dropped. The pad may receive only about 60 samples per second there; the engine measures speed over a 50 ms window, so it works at that rate. With `fingerDraws: 'auto'`, the palm can draw until the first pen contact; set `fingerDraws: false` in apps that know a stylus is used.
-- **Android Chrome and Firefox.** Low-latency (`desynchronized`) canvases are not used on Android, because Chromium shows them as opaque black there. Coalesced events and `pointerrawupdate` are used when available.
+- **Android Chrome and Firefox.** Coalesced events and `pointerrawupdate` are used when available.
+- **Low-latency canvases.** Off by default. Chromium can show `desynchronized` canvases black: always on Android, and as a flicker while drawing on some desktop GPUs. `lowLatency: true` turns them on outside Android; Safari ignores the hint.
 - **Desktop.** Mouse and pen tablets work through the same Pointer Events path; only the primary mouse button draws.
 - **Palm rejection.** Once a pen has been seen, a finger does not draw (with `'auto'`). Independently of that option, a contact larger than 120 px, or a touch that starts while the pen is down or within 700 ms of pen activity, never draws, and a second finger cancels a finger stroke.
 - **Canvas size.** Canvases use the device pixel ratio (at most 3) and stay under about 14 million pixels each, below the iOS limit.
