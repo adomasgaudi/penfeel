@@ -14,6 +14,7 @@ The element can be any block element with a size; the pad fills it with three ca
 | `size` | `5.4` | Pen size in CSS px (width with pressure sensitivity off). `SIZES` = `[3.6, 5.4, 8]` |
 | `stabilization` | `0.22` | 0..1. Smoothing of the pen position: more is smoother and trails further behind the pen |
 | `pressureSensitivity` | `1` | 0..1. 0 gives an even round pen with mild speed thinning |
+| `pressureResponse` | `0.35` | 0..1. How much a pressure-sensing stylus changes the width. 0 ignores its pressure |
 | `fingerDraws` | `'auto'` | `'auto'`: a finger draws until a pen has been used on the pad. `true`: a finger always draws. `false`: never |
 | `background` | `null` | CSS colour behind the ink, also used by `toSVG()` and `toPNG()`. `null` leaves the element's own background |
 | `lowLatency` | `false` | `true` asks for low-latency (`desynchronized`) canvases outside Android. Can flicker black in Chromium on some GPUs |
@@ -32,11 +33,13 @@ The element can be any block element with a size; the pad fills it with three ca
 | `on(type, fn)` / `off(type, fn)` | Listen to events; `on` returns a function that removes the listener |
 | `resize()` | Re-measure the element (normally automatic through `ResizeObserver`) |
 | `destroy()` | Remove the canvases and every listener, and restore the element's inline styles |
+| `stylus` | What is writing: `'pen-pressure'` (pressure values change), `'pen-constant'` (a constant value or none), `'pen'` (not yet told apart), `'mouse'`, `'touch'` or `'unknown'` |
 | `color`, `size`, `penSeen`, `element`, `version` | Read-only state |
 
 | Event | Payload |
 |---|---|
 | `stroke` | The finished stroke `{ color, size, points }` |
+| `stylus` | `{ kind }` when the kind of input changes (see `stylus` above) |
 | `change` | `{ reason, count }` with reason `'stroke'`, `'undo'`, `'redo'`, `'clear'` or `'load'` |
 
 ### Engine (`src/brush.js`, also in every dist file)
@@ -69,7 +72,11 @@ Each stroke is a dense centre line with a width at every point, drawn as the fil
 
 ### Styluses that report no pressure
 
-Many inexpensive styluses, and some browsers, report a constant pressure (on iPad Safari a common value is 0.24) or none at all. Pens driven mainly by pressure then draw a line of even width. Here the character of the line comes from time and speed (start ramp, speed thinning, end taper) and the pressure curve is calibrated so that the constant value 0.24 gives a normal writing width. Mouse, finger, and pens that report pressure 0 are given the same 0.24, so every input writes alike. A stylus that does report pressure gets wider and narrower with it.
+Many inexpensive styluses, and some browsers, report a constant pressure (on iPad Safari a common value is 0.24) or none at all. Pens driven mainly by pressure then draw a line of even width. Here the character of the line comes from time and speed (start ramp, speed thinning, end taper) and the pressure curve is calibrated so that the constant value 0.24 gives a normal writing width. Mouse, finger, and pens that report pressure 0 are given the same 0.24, so every input writes alike.
+
+### Styluses that sense pressure
+
+The browser does not name the stylus, so the pad recognises one by its values: when a pen's pressure spans more than 0.05 it is a pressure-sensing stylus (`pad.stylus === 'pen-pressure'`); after 40 samples without variation it is a constant one. Raw pressure on top of the time and speed shaping makes the line swing too far, so the pad reads pressure relative to that stylus's own average, scales it by `pressureResponse` (lighter-than-average pressure counts 0.6 times as much, since stroke ends are already tapered) and keeps the result between 0.1 and 0.5. Different styluses report different ranges; reading against the average evens them out.
 
 ## Browser notes
 

@@ -1,6 +1,6 @@
 {
   "name": "penfeel",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Dependency-free handwriting ink for the web: a pressure-aware stroke engine and a drop-in writing surface for stylus, mouse and touch.",
   "type": "module",
   "main": "./dist/penfeel.mjs",

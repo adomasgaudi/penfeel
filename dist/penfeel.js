@@ -1,4 +1,4 @@
-/*! penfeel 0.1.2 | MIT License | dependency-free handwriting ink for the web */
+/*! penfeel 0.2.0 | MIT License | dependency-free handwriting ink for the web */
 (function (root) {
   'use strict';
 
@@ -6,7 +6,7 @@
   // The library's name and version. To rename: change NAME here, `name` in package.json and the
   // README title, then run `node build.js` (dist file names and the global follow NAME).
   const NAME = 'penfeel';
-  const VERSION = '0.1.2';
+  const VERSION = '0.2.0';
 
   // ---- src/brush.js
   // Stroke engine: pen samples in, a variable-width stroke out. Pure functions, no DOM, so it runs
@@ -348,6 +348,10 @@
   //    activity, never draws.
   //  - A stylus without pressure sensing (constant pressure, or 0) gets the engine's calibrated
   //    constant 0.24; mouse and finger use the same value, so every input writes alike.
+  //  - A stylus that does sense pressure is recognised by its pressure values changing. Its
+  //    pressure is read relative to that stylus's own average and scaled down (pressureResponse),
+  //    because the engine already shapes the line from time and speed; raw pressure on top of
+  //    that makes the line swing too far. pad.stylus says which kind was recognised.
 
 
   const SIZES = [3.6, 5.4, 8];
@@ -356,12 +360,16 @@
     size: 5.4,                 // CSS px; see SIZES
     stabilization: 0.22,       // 0..1
     pressureSensitivity: 1,    // 0..1
+    pressureResponse: 0.35,    // 0..1: how much a pressure-sensing stylus changes the width; 0 ignores it
     fingerDraws: 'auto',       // 'auto': until a pen is seen; true; false
     background: null,          // CSS colour behind the ink (and in exports), or null for transparent
     lowLatency: false,         // true: ask for desynchronized canvases (can flicker black in Chromium)
   };
 
   const FALLBACK_PRESSURE = 0.24;   // pressure for mouse, finger and pens that report none
+  const PEN_VARIES = 0.05;          // a pen whose pressure spans more than this senses pressure
+  const PEN_CONSTANT_AFTER = 40;    // samples without variation before a pen is called constant
+  const PEN_P_MIN = 0.1, PEN_P_MAX = 0.5;   // effective pressure range for a pressure-sensing pen
   const PEN_GRACE = 700;            // ms: a touch this soon after pen activity is a resting palm
   const PALM_SIZE = 120;            // CSS px: only a clearly huge contact is a palm by size
   const MAX_DPR = 3;
@@ -433,7 +441,11 @@
     let active = null, rafId = 0, lastTailBox = null, lastSampleT = -1;
     let penSeen = false, lastPenTime = -1e9, destroyed = false;
     const touches = new Set();
-    const listeners = { stroke: new Set(), change: new Set() };
+    const listeners = { stroke: new Set(), change: new Set(), stylus: new Set() };
+    // What is writing: 'unknown', 'mouse', 'touch', 'pen' (not yet told apart), 'pen-pressure'
+    // (pressure values change) or 'pen-constant' (a constant value, or none).
+    let stylus = 'unknown';
+    let penN = 0, penMin = 1, penMax = 0, penBase = 0;
 
     function emit(type, detail) {
       for (const fn of [...listeners[type]]) { try { fn(detail); } catch (err) { setTimeout(() => { throw err; }); } }
@@ -522,7 +534,28 @@
     }
 
     const toLocal = (e) => ({ x: e.clientX - geo.left, y: e.clientY - geo.top });
-    const pressureOf = (e) => (e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : FALLBACK_PRESSURE);
+    function setStylus(kind) {
+      if (kind === stylus) return;
+      stylus = kind;
+      emit('stylus', { kind });
+    }
+    function pressureOf(e) {
+      if (e.pointerType !== 'pen') return FALLBACK_PRESSURE;
+      const p = e.pressure;
+      if (!(p > 0)) return FALLBACK_PRESSURE;
+      penN++;
+      if (p < penMin) penMin = p;
+      if (p > penMax) penMax = p;
+      // The stylus's own average pressure: a plain mean at first, then a slow moving average.
+      penBase += (p - penBase) * Math.max(1 / penN, 0.01);
+      if (penMax - penMin > PEN_VARIES) setStylus('pen-pressure');
+      else if (penN >= PEN_CONSTANT_AFTER && stylus !== 'pen-pressure') setStylus('pen-constant');
+      if (stylus !== 'pen-pressure') return FALLBACK_PRESSURE;
+      const g = Math.max(0, Math.min(1, +opts.pressureResponse)), d = p - penBase;
+      // Lighter than average counts for less: the start and end of a stroke are already tapered.
+      const v = FALLBACK_PRESSURE + d * (d < 0 ? g * 0.6 : g);
+      return Math.max(PEN_P_MIN, Math.min(PEN_P_MAX, v));
+    }
 
     function startStroke(e) {
       measure();                                      // the page may have scrolled since last time
@@ -530,6 +563,8 @@
         id: e.pointerId, type: e.pointerType, color: opts.color, size: opts.size, drawn: 0, box: null, n: 0,
         gb: begin({ size: opts.size, stabilization: opts.stabilization, pressureSensitivity: opts.pressureSensitivity }, 1),
       };
+      if (e.pointerType !== 'pen') setStylus(e.pointerType === 'touch' ? 'touch' : 'mouse');
+      else if (stylus !== 'pen-pressure' && stylus !== 'pen-constant') setStylus('pen');
       lastSampleT = e.timeStamp;
       addSample(e);
       drawLive();                                     // first ink now, from the handler
@@ -660,6 +695,7 @@
       get color() { return opts.color; },
       get size() { return opts.size; },
       get penSeen() { return penSeen; },
+      get stylus() { return stylus; },
       setColor(c) { opts.color = String(c); return pad; },
       setSize(s) { if (+s > 0) opts.size = +s; return pad; },
       undo() {

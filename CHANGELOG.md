@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- The pad tells stylus types apart: `pad.stylus` is `'pen-pressure'`, `'pen-constant'`, `'pen'` (not yet known), `'mouse'`, `'touch'` or `'unknown'`, and a `stylus` event fires when it changes.
+- A pressure-sensing stylus no longer swings the line too far: its pressure is read relative to its own average and scaled by the new option `pressureResponse` (default 0.35; 0 ignores pressure, 1 is the strongest).
+- Styluses that report constant pressure, mouse and finger write as before.
+
 ## 0.1.2
 
 - Fix: fast curves could come out as straight-sided polygons. The pad took the newest sample twice (once from `pointerrawupdate`, once from `pointermove`), and two points on top of each other break the curve fit. The pad no longer takes it twice, and the engine ignores a repeated sample.

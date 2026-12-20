@@ -58,6 +58,7 @@ h3 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 .seg { display: flex; flex-wrap: wrap; padding: 2px; border-radius: 10px; background: var(--soft); font-size: 13px; font-weight: 500; }
 .seg button { height: 40px; padding: 0 12px; border-radius: 8px; color: var(--fg-2); }
 .seg button[aria-pressed=true] { background: #fff; color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); }
+.detect { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.4; color: var(--fg-2); }
 .note { flex: 1 1 220px; min-width: 0; font-size: 12.5px; line-height: 1.4; color: var(--fg-2); }
 #padwrap { position: relative; height: 380px; background-color: #fff; background-image: radial-gradient(circle, var(--dot) 1.3px, transparent 1.6px); background-size: 26px 26px; }
 #pad { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -116,7 +117,7 @@ figcaption .n { font-weight: 400; color: #4b4b4f; }
       <p class="lead">A handwriting brush for the browser. A bit faster, a bit like a fountain pen, and it fixes the flat line you get from a stylus with no pressure sensing.</p>
       <div class="points">
         <div><b>Works in the browser on iPad, Android phones and desktop</b><span>iPad with a pencil, Android phone with a Samsung stylus, desktop with a mouse.</span></div>
-        <div><b>Needs no pressure-sensing stylus</b><span>The width of the line comes from time and speed, so a stylus without pressure sensing writes the same.</span></div>
+        <div><b>Works with or without pressure sensing</b><span>Without it, the width of the line comes from time and speed. With it, the brush recognises the stylus and uses its pressure lightly.</span></div>
       </div>
       <div class="agent">
         <b>Your coding agent can add it to your app</b>
@@ -143,6 +144,7 @@ figcaption .n { font-weight: 400; color: #4b4b4f; }
         <span class="note" id="brushNote"></span>
       </div>
       <div id="padwrap"><div id="pad"></div><canvas id="alt"></canvas></div>
+      <div class="detect" id="detect" aria-live="polite">The pad tells you here what you are writing with.</div>
     </div>
   </div>
 
@@ -182,7 +184,7 @@ figcaption .n { font-weight: 400; color: #4b4b4f; }
   </footer>
 </div>
 
-<script src="dist/penfeel.min.js?v=0.1.2"></script>
+<script src="dist/penfeel.min.js?v=0.2.0"></script>
 <script>
 (function () {
   'use strict';
@@ -198,6 +200,8 @@ figcaption .n { font-weight: 400; color: #4b4b4f; }
   var st = { color: COLORS[0][1], size: SIZES[1], brush: 'gn' };
   var padEl = document.getElementById('pad'), alt = document.getElementById('alt');
   var pad = P.attach(padEl, { color: st.color, size: st.size });
+  var KIND = { 'pen-pressure': 'a stylus with pressure sensing', 'pen-constant': 'a stylus without pressure sensing', pen: 'a stylus', mouse: 'a mouse', touch: 'a finger' };
+  pad.on('stylus', function (e) { document.getElementById('detect').textContent = 'You are writing with ' + (KIND[e.kind] || 'something unknown') + '.'; });
   var order = [];            // 'pad' | 'alt', in the order strokes were made, for Undo
   var altStrokes = [], cur = null, penSeen = false;
   pad.on('stroke', function () { order.push('pad'); });

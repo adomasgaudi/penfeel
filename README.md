@@ -5,7 +5,7 @@ A handwriting brush for the browser. A bit faster, a bit like a fountain pen, an
 Try it: https://adomasgaudi.github.io/penfeel/
 
 - **Works in the browser on iPad, Android phones and desktop.** iPad with a pencil, Android phone with a Samsung stylus, desktop with a mouse.
-- **Needs no pressure-sensing stylus.** The width of the line comes from time and speed.
+- **Works with or without pressure sensing.** Without it, the width of the line comes from time and speed. With it, the brush recognises the stylus and uses its pressure lightly.
 - **One JavaScript file, no dependencies.** MIT licence. The code and the file names still use the working name `penfeel`.
 
 ## Ask your coding agent to add it
@@ -43,9 +43,10 @@ const pad = attach(document.querySelector('#pad'));
 | `pad.getStrokes()`, `pad.load(strokes)` | Save and restore, as plain JSON |
 | `pad.toSVG()`, `pad.toPNG()` | Export |
 | `pad.on('stroke', fn)`, `pad.on('change', fn)` | Hear about new ink |
+| `pad.stylus`, `pad.on('stylus', fn)` | What is writing: `'pen-pressure'`, `'pen-constant'`, `'pen'`, `'mouse'`, `'touch'` or `'unknown'` |
 | `pad.destroy()` | Remove the pad |
 
-Leave the defaults (`stabilization: 0.22`, `pressureSensitivity: 1`) unless asked: they are what makes it write the way it does.
+Leave the defaults (`stabilization: 0.22`, `pressureSensitivity: 1`, `pressureResponse: 0.35`) unless asked: they are what makes it write the way it does. `pressureResponse` (0 to 1) is how much a pressure-sensing stylus changes the width.
 
 To draw strokes on your own canvas instead of using the pad, use the engine: `Penfeel.begin(settings, scale)`, `.add(x, y, pressure, timeMs)`, `.finish()`, then `ctx.fill(Penfeel.path(points))`.
 
