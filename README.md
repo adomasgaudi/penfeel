@@ -1,5 +1,7 @@
 # Penfeel
 
+Live demo: https://adomasgaudi.github.io/penfeel/
+
 Penfeel is a small, dependency-free JavaScript library for handwriting on the web: a stroke engine that turns pen samples into variable-width ink, and a drop-in writing surface built on it. It was tuned for writing with a stylus on tablets, including styluses that report no pressure at all, and also works with a mouse or a finger.
 
 ## Quick start
